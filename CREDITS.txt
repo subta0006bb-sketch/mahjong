@@ -1,0 +1,5 @@
+Model: https://github.com/nikmomo/Mahjong-YOLO (mahjong-yolo26n; model metadata states AGPL-3.0, Ultralytics)
+AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.txt
+majiang-core (MIT) (c) Satoshi Kobayashi
+ONNX Runtime Web (MIT) (c) Microsoft
+App source: source-app.js
