@@ -139,7 +139,7 @@ const view=document.createElement('div');view.id='table';view.hidden=true;docume
 let tm='',base=null,back=false,lock;
 function table(){if(view.hidden)return;
  const ko=gm.done;
- view.innerHTML=[0,1,2,3].map(i=>`<div class="side s${i}"><button data-t="diff" data-i="${i}" class="num"><small>${W[(i-gm.oya+4)%4]} ${P[i]}</small><br>${base==null?gm.pt[i].toLocaleString():(i==base?'基準':'差'+(gm.pt[i]-gm.pt[base]>0?'+':gm.pt[i]==gm.pt[base]?'±':'')+(gm.pt[i]-gm.pt[base]).toLocaleString())}</button><div>${ko?'':tm?`<button data-t="ten" data-i="${i}" aria-pressed="${$('.ten[value="'+i+'"]').checked}">テンパイ</button>`:`<button data-t="riichi" data-i="${i}">リーチ</button><button data-t="win" data-i="${i}">和了</button>${gm.log.length?'':`<button data-t="first" data-i="${i}">起家</button>`}`}</div></div>`).join('')+`<div class="mid"><b>${ko?'半荘終了':$('#kyoku').textContent}</b><button data-t="draw">${tm?'流局を確定':'流局'}</button><button data-t="undo">戻す</button><button data-t="close">${ko?'結果を見る':'閉じる'}</button></div>`}
+ view.innerHTML=[0,1,2,3].map(i=>`<div class="side s${i}"><button data-t="diff" data-i="${i}" class="num"><small>${W[(i-gm.oya+4)%4]} ${P[i]}</small><br>${base==null?gm.pt[i].toLocaleString():(i==base?'基準':'差'+(gm.pt[i]-gm.pt[base]>0?'+':gm.pt[i]==gm.pt[base]?'±':'')+(gm.pt[i]-gm.pt[base]).toLocaleString())}</button><div>${ko?'':tm?`<button data-t="ten" data-i="${i}" aria-pressed="${$('.ten[value="'+i+'"]').checked}">テンパイ</button>`:`<button data-t="riichi" data-i="${i}">リーチ</button><button data-t="win" data-i="${i}">和了</button>${gm.k||gm.hon?'':`<button data-t="first" data-i="${i}">起家</button>`}`}</div></div>`).join('')+`<div class="mid"><b>${ko?'半荘終了':$('#kyoku').textContent}</b><button data-t="draw">${tm?'流局を確定':'流局'}</button><button data-t="undo">戻す</button><button data-t="close">${ko?'結果を見る':'閉じる'}</button></div>`}
 const shown=render;render=()=>{shown();if($('#qh').value)last=quick();
  const total=[0,0,0,0];(gm.games||[]).forEach(g=>g.forEach((v,i)=>total[i]+=v));
  $('#result').innerHTML=gm.games&&gm.games.length?'<p><b>半荘の成績</b></p>'+gm.games.map((g,n)=>`<p>${n+1}回目　${g.map((v,i)=>P[i]+' '+v.toFixed(1)).join('／')}</p>`).join('')+`<p><b>合計　${total.map((v,i)=>P[i]+' '+v.toFixed(1)).join('／')}</b></p>`:'';table()};
@@ -192,3 +192,13 @@ const r0=render;render=()=>{r0();$('#bwho').textContent=`${P[+$('#who').value]} 
 try{const w=JSON.parse(localStorage.mjwork);({hand,melds,dora,ura,sel,flag,cards,uid,shot}=w);shotOf=cards;$('#who').value=w.who;$('#from').value=w.from;sync();
  if(shot){const im=new Image();im.onload=()=>{const c=$('#cv');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);c.hidden=false};im.src=shot}}catch(e){}
 if(always)view.hidden=false;render();
+
+sec.querySelector('#kyoku').insertAdjacentHTML('afterend',`<div class="row"><label>起家（最初の親）<select id="first">${opt}</select></label></div>`);
+sec.addEventListener('change',e=>{if(e.target.id=='first'){gm.oya=gm.first=+e.target.value;sync();render()}});
+sec.addEventListener('click',e=>{if(e.target.id!='newg'||e.target.textContent!='新しい対局')return;
+ hand=[];melds=[];dora=[];ura=[];flag={};sel=null;mode='hand';cards=[];fix=null;base=null;back=false;
+ const c=$('#cv');c.width=0;c.hidden=true;$('#who').value=$('#from').value=0;$('#qh').value='';st('手牌を横1列にして、真上から撮ってください。');sync();render()});
+const t1=table;table=()=>{t1();if(!view.hidden&&gm.done)view.querySelector('.mid').insertAdjacentHTML('beforeend','<button data-t="next">次の半荘</button>')};
+view.addEventListener('click',e=>{if(e.target.dataset.t!='next')return;e.stopImmediatePropagation();$('#newg').click();$('#newg').click()},true);
+const r1=render;render=()=>{r1();const f=$('#first');f.value=gm.first||0;f.disabled=!!(gm.k||gm.hon)};
+render();
